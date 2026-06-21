@@ -1,0 +1,18 @@
+{
+  "robot": {
+    "capacity": 1,
+    "pickTime": 2,
+    "transportTime": 3,
+    "placeTime": 2
+  },
+  "machines": [
+    { "name": "T1", "processingTime": 10 },
+    { "name": "T2", "processingTime": 12 },
+    { "name": "T3", "processingTime": 14 },
+    { "name": "T4", "processingTime": 16 }
+  ],
+  "feeders": [
+    { "name": "P1", "supplyRate": 30 },
+    { "name": "P2", "supplyRate": 25 }
+  ]
+}

@@ -1,0 +1,131 @@
+﻿你是资深全栈工程师，请在现有项目基础上进行一次“资源受限任务调度展示系统”系统性修复。请直接修改代码，不要只给建议。
+
+# 一、项目背景
+- 前端：Vue3 + Vite，主文件在 `bishe_front/src/App.vue`
+- 后端：Spring Boot 3 + JPA + MySQL，核心调度接口在 `bishe_bank/src/main/java/com/bishe/banksystem/controller/SolverController.java`
+- 目标：形成闭环流程
+  设备环境定义 -> 任务参数定义 -> 执行规划求解 -> 规划分析 -> 运行状态回放 -> 历史任务查询/复用
+
+# 二、当前已发现问题（必须修复）
+
+## P0（阻塞级）
+1. 后端测试失败：路由不一致
+- `UserControllerTest` 请求 `/api/users`
+- `UserController` 实际是 `@RequestMapping("/users")`
+- 需要统一接口前缀并让测试通过
+
+2. 调度算法不符合“资源受限调度”核心要求
+- `SolverServiceImpl` 目前基本按任务顺序串行，未真正使用依赖图做拓扑约束调度
+- `dependencies` 只接收未生效
+- `robot.capacity`、`feeder.supplyRate`、设备资源冲突约束没有被严格建模
+- `heuristic/metaheuristic` 通过“缩短物理时长”制造差异，不合理
+
+3. 前后端契约一致性问题
+- `SolverController` 的 GET 提示文案仍写 `/solver/solve`，与真实路径 `/api/solver/solve` 不一致
+- 错误场景大量返回 HTTP 200 + 业务 code，缺少明确 HTTP 语义
+
+4. `App.vue` 单文件过大、状态与流程耦合严重
+- 模板+状态+接口+运行引擎全部耦合，维护风险高
+- 需要最少拆分 execution/status/history 三个模块为子组件或 composable
+
+## P1（高优先）
+5. 前端历史相似度计算逻辑有缺陷
+- `vectorizeTask` 中与机器人字段相关的 `vector.push` 被注释吞掉（实质未入向量）
+- `searchSimilarTasks` 对历史数据未按 `environmentData/parametersData` 正确展开，导致相似度失真
+
+6. 数据校验与鲁棒性不足
+- 任务依赖仅做少量工艺硬编码检查，缺少：
+  - 依赖环检测
+  - 依赖引用合法性检查（前驱/后继是否存在）
+  - 重名任务检查
+- `loadHistoryTasks` 中 JSON.parse 缺少逐条保护，单条坏数据会影响整页
+
+7. 配置与安全问题
+- `application.yml` 明文 root/root
+- Security 配置风格陈旧（`authorizeRequests`），建议升级为当前写法（`authorizeHttpRequests`）
+
+## P2（可优化）
+8. 示例/测试数据存在乱码与损坏
+- 根目录 `test_case*.json` 存在编码乱码，且 `test_case_tasks_v2.json` 有 JSON 语法损坏
+- 注释/文案也有乱码痕迹
+
+9. 前端默认 mounted 注入模拟数据
+- 与“请先上传文件”的流程冲突，容易掩盖真实数据问题
+
+# 三、必须完成的改造任务
+
+## 1）后端调度核心重构（重点）
+在 `SolverServiceImpl` 中实现“可解释的资源受限调度”最小可用版本：
+- 使用任务依赖构建 DAG（拓扑排序）
+- 每个任务根据其 `devices` 占用对应资源，资源不可并发冲突
+- 工件数 > 1 时，按工件维度扩展任务，并保持依赖约束
+- 目标函数最少支持：
+  - makespan（最大完成时间最小）
+  - flowtime（总完成时间最小）
+  - cost（基于可解释公式，不能靠伪缩短时长）
+- 输出结构保持兼容前端 `machines[].tasks[]`，并补充必要元信息（可行性、求解耗时、约束数量）
+
+## 2）前后端 API 与错误语义统一
+- 保留 `ApiResponse{code,message,data,traceId}`
+- 同时补充合理 HTTP 状态码：
+  - 参数错误 -> 400
+  - 不可求解/业务失败 -> 422 或 500（按实际）
+- 统一所有接口路径文案与真实路径
+
+## 3）前端结构化改造
+- 将 `App.vue` 至少拆出：
+  - 执行规划模块
+  - 运行状态模块
+  - 历史任务模块
+- 将 API 调用抽离到独立 service 层（如 `src/services/api.js`）
+- 将调度数据转换/回放逻辑抽离为 composable 或 util（避免 UI 与算法耦合）
+
+## 4）前端校验增强
+- 对任务参数增加：
+  - 重名任务校验
+  - 依赖引用合法性
+  - DAG 环检测（给出环路径）
+- 历史数据加载时逐条 try/catch，坏记录标记并跳过，不阻断整页
+- 修复相似度向量构建（机器人与设备特征必须生效）
+
+## 5）配置与安全整改
+- 将 `application.yml` 数据库账号密码改为环境变量读取（保留默认兜底但非 root/root）
+- 更新 `SecurityConfig` 为 Spring Security 6 推荐写法
+
+## 6）编码与测试数据清理
+- 统一源码与示例 JSON 为 UTF-8（无 BOM）
+- 修复损坏 JSON（确保可被前端上传解析）
+
+# 四、实现约束
+- 不允许删除现有核心业务页面功能
+- 尽量保持前端现有 UI 风格与用户操作路径
+- 修改后必须能完成基本全流程：上传 -> 求解 -> 回放 -> 保存历史 -> 查询历史
+- 不允许引入未使用的大型依赖
+
+# 五、测试与验收（必须执行）
+
+## 后端
+- 运行 `mvn test` 并修复现有失败
+- 至少补充以下测试：
+  - 依赖环检测
+  - 无效依赖引用
+  - 多工件下资源互斥
+  - 不同 objectiveFunction 结果差异合理
+
+## 前端
+- 运行 `npm run build` 通过
+- 手工验证：
+  1) 上传合法 environment/parameters 可以求解
+  2) 上传非法依赖（环）会阻断并提示
+  3) 运行展示来自规划结果，不是随机动画
+  4) 历史中存在坏 JSON 记录时页面仍可用
+
+# 六、交付格式
+请输出：
+1. 修改文件清单
+2. 每个文件核心改动说明
+3. 调度算法如何满足“资源受限”约束（用简洁流程说明）
+4. 测试执行结果（命令 + 结果）
+5. 仍存在的风险与后续建议
+
+请按以上要求直接完成代码改造。

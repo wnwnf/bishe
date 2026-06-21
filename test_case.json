@@ -1,0 +1,41 @@
+{
+  "environmentData": {
+    "robot": {
+      "capacity": 1,
+      "pickTime": 2,
+      "transportTime": 3,
+      "placeTime": 2
+    },
+    "machines": [
+      { "name": "Machine-T1", "processingTime": 20 },
+      { "name": "Machine-T2", "processingTime": 20 },
+      { "name": "Machine-T3", "processingTime": 20 },
+      { "name": "Machine-T4", "processingTime": 30 }
+    ],
+    "feeders": [
+      { "name": "Feeder-P1", "supplyRate": 30 },
+      { "name": "Feeder-P2", "supplyRate": 25 },
+      { "name": "Output-P3", "supplyRate": 35 }
+    ]
+  },
+  "parametersData": {
+    "tasks": [
+      { "name": "Task-1", "devices": ["Feeder-P1", "Robot-R1"], "interaction": "R1 picks material from P1" },
+      { "name": "Task-2", "devices": ["Robot-R1", "Machine-T1"], "interaction": "R1 loads T1" },
+      { "name": "Task-3", "devices": ["Machine-T1", "Robot-R1"], "interaction": "R1 unloads T1" },
+      { "name": "Task-4", "devices": ["Robot-R1", "Output-P3"], "interaction": "R1 unloads to P3" },
+      { "name": "Task-5", "devices": ["Feeder-P2", "Robot-R2"], "interaction": "R2 picks material from P2" },
+      { "name": "Task-6", "devices": ["Robot-R2", "Machine-T2"], "interaction": "R2 loads T2" },
+      { "name": "Task-7", "devices": ["Machine-T2", "Robot-R2"], "interaction": "R2 unloads T2" },
+      { "name": "Task-8", "devices": ["Robot-R2", "Output-P3"], "interaction": "R2 unloads to P3" }
+    ],
+    "dependencies": [
+      { "predecessor": "Task-1", "successor": "Task-2", "description": "pick before load" },
+      { "predecessor": "Task-2", "successor": "Task-3", "description": "load before unload" },
+      { "predecessor": "Task-3", "successor": "Task-4", "description": "machine done before output" },
+      { "predecessor": "Task-5", "successor": "Task-6", "description": "pick before load" },
+      { "predecessor": "Task-6", "successor": "Task-7", "description": "load before unload" },
+      { "predecessor": "Task-7", "successor": "Task-8", "description": "machine done before output" }
+    ]
+  }
+}

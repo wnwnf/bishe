@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Frontend build output
+dist/
+
+# Java/Maven build output
+target/
+
+# Logs
+*.log
+*.out
+*.err
+
+# Backup files
+*.bak
+
+# Local IDE/editor files
+.vscode/
+.idea/
+*.iml
+
+# Local environment files
+.env
+.env.*
+
+# Bundled/local tools
+tools/
+
+# OS metadata
+.DS_Store
+Thumbs.db

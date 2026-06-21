@@ -1,0 +1,37 @@
+{
+  "tasks": [
+    { "name": "Task-1", "devices": ["Feeder-P1", "Robot-R1"], "interaction": "R1 picks from P1" },
+    { "name": "Task-2", "devices": ["Robot-R1", "Machine-T1"], "interaction": "R1 loads T1" },
+    { "name": "Task-3", "devices": ["Machine-T1", "Robot-R1"], "interaction": "R1 unloads T1" },
+    { "name": "Task-4", "devices": ["Robot-R1", "Output-P2"], "interaction": "R1 unloads to P2" },
+    { "name": "Task-5", "devices": ["Feeder-P1", "Robot-R1"], "interaction": "R1 picks from P1" },
+    { "name": "Task-6", "devices": ["Robot-R1", "Machine-T2"], "interaction": "R1 loads T2" },
+    { "name": "Task-7", "devices": ["Machine-T2", "Robot-R1"], "interaction": "R1 unloads T2" },
+    { "name": "Task-8", "devices": ["Robot-R1", "Output-P2"], "interaction": "R1 unloads to P2" },
+    { "name": "Task-9", "devices": ["Feeder-P1", "Robot-R1"], "interaction": "R1 picks from P1" },
+    { "name": "Task-10", "devices": ["Robot-R1", "Machine-T3"], "interaction": "R1 loads T3" },
+    { "name": "Task-11", "devices": ["Machine-T3", "Robot-R1"], "interaction": "R1 unloads T3" },
+    { "name": "Task-12", "devices": ["Robot-R1", "Output-P2"], "interaction": "R1 unloads to P2" },
+    { "name": "Task-13", "devices": ["Feeder-P1", "Robot-R1"], "interaction": "R1 picks from P1" },
+    { "name": "Task-14", "devices": ["Robot-R1", "Machine-T4"], "interaction": "R1 loads T4" },
+    { "name": "Task-15", "devices": ["Machine-T4", "Robot-R1"], "interaction": "R1 unloads T4" },
+    { "name": "Task-16", "devices": ["Robot-R1", "Output-P2"], "interaction": "R1 unloads to P2" }
+  ],
+  "dependencies": [
+    { "predecessor": "Task-1", "successor": "Task-2", "description": "pick before load" },
+    { "predecessor": "Task-2", "successor": "Task-3", "description": "load before unload" },
+    { "predecessor": "Task-3", "successor": "Task-4", "description": "unload before output" },
+    { "predecessor": "Task-4", "successor": "Task-5", "description": "finish loop then next" },
+    { "predecessor": "Task-5", "successor": "Task-6", "description": "pick before load" },
+    { "predecessor": "Task-6", "successor": "Task-7", "description": "load before unload" },
+    { "predecessor": "Task-7", "successor": "Task-8", "description": "unload before output" },
+    { "predecessor": "Task-8", "successor": "Task-9", "description": "finish loop then next" },
+    { "predecessor": "Task-9", "successor": "Task-10", "description": "pick before load" },
+    { "predecessor": "Task-10", "successor": "Task-11", "description": "load before unload" },
+    { "predecessor": "Task-11", "successor": "Task-12", "description": "unload before output" },
+    { "predecessor": "Task-12", "successor": "Task-13", "description": "finish loop then next" },
+    { "predecessor": "Task-13", "successor": "Task-14", "description": "pick before load" },
+    { "predecessor": "Task-14", "successor": "Task-15", "description": "load before unload" },
+    { "predecessor": "Task-15", "successor": "Task-16", "description": "unload before output" }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "robot": {
+    "capacity": 1,
+    "pickTime": 2,
+    "transportTime": 3,
+    "placeTime": 2
+  },
+  "machines": [
+    { "name": "加工设备T1", "processingTime": 20 },
+    { "name": "加工设备T2", "processingTime": 20 },
+    { "name": "加工设备T3", "processingTime": 20 },
+    { "name": "加工设备T4", "processingTime": 20 }
+  ],
+  "feeders": [
+    { "name": "上料P1", "supplyRate": 30 },
+    { "name": "下料P2", "supplyRate": 30 }
+  ]
+}

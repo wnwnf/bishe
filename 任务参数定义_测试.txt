@@ -1,0 +1,41 @@
+{
+  "tasks": [
+    {
+      "name": "Task-1-Load",
+      "devices": ["P1", "R1"],
+      "interaction": "R1 picks from P1"
+    },
+    {
+      "name": "Task-2-Stage1",
+      "devices": ["R1", "T1"],
+      "interaction": "R1 loads T1"
+    },
+    {
+      "name": "Task-3-Stage2",
+      "devices": ["R2", "T3"],
+      "interaction": "R2 loads T3"
+    },
+    {
+      "name": "Task-4-Unload",
+      "devices": ["R2", "P2"],
+      "interaction": "R2 unloads to P2"
+    }
+  ],
+  "dependencies": [
+    {
+      "predecessor": "Task-1-Load",
+      "successor": "Task-2-Stage1",
+      "description": "load before stage1"
+    },
+    {
+      "predecessor": "Task-2-Stage1",
+      "successor": "Task-3-Stage2",
+      "description": "stage1 before stage2"
+    },
+    {
+      "predecessor": "Task-3-Stage2",
+      "successor": "Task-4-Unload",
+      "description": "stage2 before unload"
+    }
+  ]
+}
